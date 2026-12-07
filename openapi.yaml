@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: CRM 企业列表服务
+  version: 1.0.0
+  description: S2-CRM-025 企业列表筛选与搜索（名称模糊、信用代码精确、在册会籍过滤）。
+paths:
+  /healthz:
+    get:
+      operationId: healthz
+      responses:
+        '200':
+          description: 服务存活
+  /api/crm/companies:
+    get:
+      operationId: listCompanies
+      summary: 企业列表
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: lifecycle_status, in: query, description: 逗号分隔多值, schema: { type: string } }
+        - { name: industry_code, in: query, description: 门类字母或完整代码, schema: { type: string } }
+        - { name: owner_user_id, in: query, description: 逗号分隔多值 支持 me, schema: { type: string } }
+        - { name: site_id, in: query, schema: { type: string, format: uuid } }
+        - { name: health_score_min, in: query, schema: { type: integer, minimum: 0, maximum: 100 } }
+        - { name: health_score_max, in: query, schema: { type: integer, minimum: 0, maximum: 100 } }
+        - { name: staff_size, in: query, description: 逗号分隔多值, schema: { type: string } }
+        - { name: has_active_membership, in: query, schema: { type: boolean, default: false } }
+        - { name: created_from, in: query, schema: { type: string, format: date-time } }
+        - { name: created_to, in: query, schema: { type: string, format: date-time } }
+        - { name: q, in: query, description: 18 位信用代码精确匹配 否则名称或简称模糊, schema: { type: string, minLength: 2 } }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [name, '-updated_at', '-health_score', '-lifecycle_changed_at']
+      responses:
+        '200':
+          description: 分页结果
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, page_size]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, lifecycle_status, updated_at]
+                      properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        short_name: { type: string, nullable: true }
+                        uscc: { type: string, nullable: true }
+                        industry_code: { type: string, nullable: true }
+                        lifecycle_status: { type: string }
+                        health_score: { type: integer, nullable: true }
+                        owner_user_id: { type: string, format: uuid, nullable: true }
+                        current_membership_tier: { type: string, nullable: true }
+                        updated_at: { type: string, format: date-time }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+        '401':
+          description: 缺少或非法调用方身份
+        '422':
+          description: 参数校验失败 含 sort 白名单外取值

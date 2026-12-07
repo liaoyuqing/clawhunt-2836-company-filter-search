@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-07T13:22:05Z",
+  "query": {
+    "q": "星河",
+    "lifecycle_status": "active_coop",
+    "owner_user_id": "me",
+    "page_size": 20
+  },
+  "sql": {
+    "iterations": 300,
+    "warmup": 50,
+    "rows_returned": 20,
+    "p50_ms": 8.6,
+    "p95_ms": 9.63,
+    "p99_ms": 10.78,
+    "max_ms": 14.82,
+    "mean_ms": 8.68
+  },
+  "http": {
+    "iterations": 300,
+    "warmup": 50,
+    "total_matched": 795,
+    "p50_ms": 21.09,
+    "p95_ms": 24.46,
+    "p99_ms": 29.73,
+    "max_ms": 38.74,
+    "mean_ms": 21.5
+  },
+  "threshold_ms": 200.0,
+  "verdict": "PASS"
+}

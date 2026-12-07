@@ -1,0 +1,16 @@
+﻿# 真实 HTTP 打点日志：先启动服务（python -m crm_companies.serve），再运行 scripts/ac_check.py --base <服务根地址>。
+# 与 ac-states.log（进程内 ASGI）同一套断言、同一套路由，区别只在传输层。
+AC=0 | CHECK=http_status | EXPECT=200 | ACTUAL=200 | RESULT=PASS | EVIDENCE=openapi.yaml
+AC=0 | CHECK=envelope_keys | EXPECT=items,page,page_size,total | ACTUAL=items,page,page_size,total | RESULT=PASS | EVIDENCE=tests/test_pagination.py
+AC=0 | CHECK=default_page | EXPECT=1 | ACTUAL=1 | RESULT=PASS | EVIDENCE=tests/test_pagination.py
+AC=0 | CHECK=default_page_size | EXPECT=20 | ACTUAL=20 | RESULT=PASS | EVIDENCE=tests/test_pagination.py
+AC=3 | CHECK=uscc_exact_total | EXPECT=1 | ACTUAL=1 | RESULT=PASS | EVIDENCE=tests/test_search.py
+AC=3 | CHECK=uscc_exact_uscc | EXPECT=91359984C0M1000000 | ACTUAL=91359984C0M1000000 | RESULT=PASS | EVIDENCE=tests/test_search.py
+AC=4 | CHECK=sort_not_in_whitelist_status | EXPECT=422 | ACTUAL=422 | RESULT=PASS | EVIDENCE=tests/test_sort.py
+AC=4 | CHECK=sort_whitelisted_status | EXPECT=200 | ACTUAL=200 | RESULT=PASS | EVIDENCE=tests/test_sort.py
+AC=2 | CHECK=combo_status | EXPECT=200 | ACTUAL=200 | RESULT=PASS | EVIDENCE=artifacts/bench/bench.json
+AC=2 | CHECK=combo_has_rows | EXPECT=true | ACTUAL=true | RESULT=PASS | EVIDENCE=artifacts/bench/bench.json
+AC=1 | CHECK=membership_filter_nonnull_tiers | EXPECT=true | ACTUAL=true | RESULT=PASS | EVIDENCE=tests/test_filters_single.py
+AC=1 | CHECK=q_too_short_status | EXPECT=422 | ACTUAL=422 | RESULT=PASS | EVIDENCE=tests/test_search.py
+AC=1 | CHECK=page_size_over_max_status | EXPECT=422 | ACTUAL=422 | RESULT=PASS | EVIDENCE=tests/test_pagination.py
+RESULT: PASS
